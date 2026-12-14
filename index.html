@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pop Love GL</title>
+<link rel="stylesheet" href="estilos.css">
+<script>/* siempre trae el datos.js más nuevo (sin copias viejas guardadas) */
+document.write('<script src="datos.js?v=' + Date.now() + '"><\/script>');</script>
+<script src="comun.js"></script>
+<style>
+  .aviso-preview{background:var(--amarillo);text-align:center;font-weight:700;padding:8px;font-size:14px}
+  .hero{
+    border-radius:28px;padding:26px clamp(18px,4vw,36px);margin-bottom:22px;color:#fff;position:relative;overflow:hidden;
+    background:linear-gradient(120deg,var(--rosa) 0%,var(--lila) 100%);box-shadow:var(--sombra);
+  }
+  .hero h2{font-size:clamp(24px,4vw,34px)}
+  .hero p{margin:6px 0 0;font-weight:600;max-width:560px}
+  .hero .deco{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:64px;opacity:.9}
+  .filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .chip{border:2px solid #e4d8ff;background:#fff;color:#7a5fd6;border-radius:999px;padding:7px 15px;font-weight:700;font-size:14px}
+  .chip.activa{background:var(--lila);border-color:var(--lila);color:#fff}
+
+  /* Detalle de producto */
+  .detalle{display:grid;grid-template-columns:1.15fr 1fr;gap:34px;align-items:start}
+  @media (max-width:820px){.detalle{grid-template-columns:1fr;gap:20px}}
+  .detalle .galeria{position:sticky;top:0}
+  .miniaturas img{width:78px!important;height:78px!important}
+  .sub-det{font-size:19px;color:var(--rosa-osc);margin:8px 0 2px}
+  .specs{width:100%;border-collapse:separate;border-spacing:0;border-radius:16px;overflow:hidden;border:2px solid #fbe1ee;font-size:15px}
+  .specs th,.specs td{padding:10px 14px;text-align:left;vertical-align:top}
+  .specs th{width:42%;background:var(--rosa-cl);color:var(--rosa-osc);font-weight:700}
+  .specs tr:nth-child(even) td{background:var(--crema)}
+  .specs tr + tr th,.specs tr + tr td{border-top:2px solid #fff4f9}
+  .foto-grande{position:relative;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:var(--rosa-cl)}
+  .foto-grande img{width:100%;height:100%;object-fit:cover}
+  .flecha{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:none;
+    background:rgba(255,255,255,.9);font-size:20px;font-weight:800;color:var(--rosa-osc);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+  .flecha.izq{left:10px}.flecha.der{right:10px}
+  .miniaturas{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .miniaturas img{width:62px;height:62px;object-fit:cover;border-radius:14px;cursor:pointer;border:3px solid transparent;opacity:.7}
+  .miniaturas img.activa{border-color:var(--rosa);opacity:1}
+  .detalle-info{display:flex;flex-direction:column;gap:10px}
+  .detalle-info h2{font-size:clamp(28px,3.5vw,40px)}
+  .detalle-info .badge{position:static;align-self:flex-start;box-shadow:none;background:var(--rosa-cl)}
+  .detalle-info .precio{font-size:38px}
+  .detalle-info .acciones .btn{padding:14px 16px;font-size:16px}
+  .detalle-info ul{margin:0;padding-left:0;list-style:none}
+  .detalle-info li{padding:4px 0}
+  .detalle-info li::before{content:'🌸 '}
+  .nota-pago{background:var(--lila-cl);border-radius:16px;padding:10px 14px;font-weight:700;font-size:14px;color:#6b52c7}
+
+  /* Noticias */
+  .noticia .texto{color:var(--texto);font-size:14px;margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+  .noticia .fecha{font-size:12px;font-weight:700;color:var(--suave)}
+  .noticia-solo-texto{aspect-ratio:auto;min-height:120px;display:flex;align-items:center;justify-content:center;font-size:54px;
+    background:linear-gradient(135deg,var(--rosa-cl),var(--lila-cl))}
+  .nuevo{position:absolute;top:10px;right:10px;background:var(--amarillo);color:#8a5a00;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+  .noticia-full img{width:100%;border-radius:18px;margin-bottom:12px;display:block}
+  .noticia-full p{white-space:pre-line;font-size:16px;line-height:1.6}
+
+  /* Sugerencias */
+  .caja-sug{background:#fff;border-radius:28px;box-shadow:var(--sombra);padding:26px;max-width:620px;margin:0 auto}
+  .caja-sug h3{color:var(--rosa-osc);font-size:22px;margin:26px 0 10px}
+  .caja-sug iframe{width:100%;height:760px;border:0;border-radius:18px;display:block;background:#fff}
+  .banner-votar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;margin-bottom:18px;border:none;
+    border-radius:22px;padding:14px 18px;font-size:17px;color:#fff;background:linear-gradient(90deg,#ff7eb6,#b9a2ff,#ff7eb6);background-size:200% 100%;
+    animation:brillo 3s linear infinite, latido 1.6s ease-in-out infinite;box-shadow:var(--sombra)}
+  .banner-votar span{font-weight:800}
+  @keyframes brillo{to{background-position:-200% 0}}
+  @keyframes latido{50%{transform:scale(1.015)}}
+  .sorpresa{text-align:center}
+  .sorpresa h2{font-size:40px;color:var(--rosa-osc)}
+  .sorpresa .anuncio{font-family:'Baloo 2';font-size:26px;font-weight:800;color:#7a5fd6;margin:4px 0}
+  .confeti{font-size:38px;display:flex;justify-content:center;gap:8px}
+  .confeti span{display:inline-block;animation:saltito .9s ease-in-out infinite}
+  .confeti span:nth-child(2){animation-delay:.15s}.confeti span:nth-child(3){animation-delay:.3s}.confeti span:nth-child(4){animation-delay:.45s}.confeti span:nth-child(5){animation-delay:.6s}
+  @keyframes saltito{50%{transform:translateY(-12px) rotate(8deg)}}
+  .cerrada{text-align:center;padding:16px 8px;font-weight:600}
+  .cerrada .grande{font-size:50px}
+  .msg-ronda{background:linear-gradient(90deg,#ffe3f0,#efe8ff);border-radius:16px;padding:12px 16px;font-weight:600;margin-bottom:6px}
+  .sug.hecha{background:#fff8e1;border-color:#ffe08a}
+  .buscador{font-size:17px;padding:14px 18px}
+  .lista-sug{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .sug{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;background:var(--crema);border:2px solid #fbe1ee;border-radius:18px;padding:10px 12px;position:relative;overflow:hidden}
+  .sug .barra{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffe3f0,#efe8ff);z-index:0;border-radius:16px}
+  .sug > *:not(.barra){position:relative;z-index:1}
+  .sug .pos{font-family:'Baloo 2';font-weight:800;font-size:20px;color:var(--rosa-osc);min-width:30px;text-align:center}
+  .sug b{display:block;font-size:16px}
+  .sug .meta{font-size:12px;color:var(--suave);font-weight:700}
+  .sug .votos{font-weight:800;color:var(--rosa-osc);white-space:nowrap}
+  .sug .btn{padding:7px 14px;font-size:13px}
+  .agregar-nueva{width:100%;margin-top:10px;border:2px dashed #f6c4dc;background:#fff;border-radius:18px;padding:12px;font-weight:700;color:var(--rosa-osc);font-size:15px}
+  .form-nueva{background:var(--lila-cl);border-radius:20px;padding:16px;margin-top:10px}
+  .tipos{display:flex;gap:8px;flex-wrap:wrap}
+  .tipos button{border:2px solid #d9ccff;background:#fff;color:#7a5fd6;border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px}
+  .tipos button.activa{background:var(--lila);border-color:var(--lila);color:#fff}
+  .secciones-prod{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+  .secciones-prod button{display:flex;align-items:center;gap:12px;text-align:left;border:3px solid #fbe1ee;background:#fff;border-radius:22px;
+    padding:14px 18px;color:var(--texto);box-shadow:var(--sombra);transition:all .15s}
+  .secciones-prod button:hover{transform:translateY(-2px)}
+  .secciones-prod .ico{font-size:34px;width:56px;height:56px;border-radius:50%;background:var(--rosa-cl);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .secciones-prod b{display:block;font-family:'Baloo 2';font-size:21px}
+  .secciones-prod small{color:var(--suave);font-weight:600;font-size:13px}
+  .secciones-prod button.activa{border-color:var(--rosa);background:linear-gradient(120deg,#fff,#ffe3f0)}
+  .secciones-prod button.activa b{color:var(--rosa-osc)}
+  @media (max-width:560px){.secciones-prod{gap:8px}.secciones-prod button{flex-direction:column;text-align:center;padding:12px 8px;gap:6px}.secciones-prod small{display:none}.secciones-prod b{font-size:17px}}
+  .chip.cat{border-color:#f6c4dc;color:var(--rosa-osc)}
+  .chip.cat.activa{background:var(--rosa);border-color:var(--rosa);color:#fff}
+
+  /* Carrito (cajón a la derecha) */
+  #modalCarrito{justify-content:flex-end;padding:0}
+  .cajon{background:#fff;width:min(420px,100%);height:100%;padding:24px;display:flex;flex-direction:column;animation:entrar .25s ease-out;position:relative}
+  @keyframes entrar{from{transform:translateX(100%)}}
+  .items-carrito{flex:1;overflow:auto;margin:16px 0;display:flex;flex-direction:column;gap:12px}
+  .item{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--crema);border-radius:18px;padding:8px}
+  .item img{width:64px;height:64px;border-radius:14px;object-fit:cover}
+  .item h4{margin:0;font-size:15px}
+  .cant{display:flex;align-items:center;gap:6px;margin-top:4px}
+  .cant button{width:28px;height:28px;border-radius:50%;border:2px solid #f6c4dc;background:#fff;font-weight:800;color:var(--rosa-osc)}
+  .quitar{border:none;background:none;font-size:18px}
+  .total{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;padding:12px 0;border-top:2px dashed #f6c4dc}
+
+  /* Aviso de pago */
+  .aviso-transfer{text-align:center}
+  .aviso-transfer .icono{font-size:56px}
+  .aviso-transfer h2{color:var(--rosa-osc);font-size:26px;margin:6px 0}
+  .aviso-transfer .destacado{background:var(--amarillo);border-radius:16px;padding:12px;font-weight:800;margin:12px 0}
+  .resumen{text-align:left;background:var(--crema);border-radius:16px;padding:12px 16px;margin:12px 0;font-size:14px}
+  .resumen div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+</style>
+</head>
+<body>
+<div id="avisoCarga" style="background:#ffe08a;color:#5a3651;text-align:center;font-weight:700;padding:14px;font-family:sans-serif">
+  😿 La página no terminó de cargar. Recárgala en un ratito.
+  <div style="font-weight:500;font-size:13px;margin-top:4px">Si eres la dueña: abre <b>index.html</b> con Chrome o Edge (no en una vista previa), y revisa que estén <b>comun.js</b>, <b>datos.js</b> y <b>estilos.css</b> en la misma carpeta.</div>
+</div>
+<div id="avisoPreview" class="aviso-preview" hidden>👀 Vista previa con tus cambios sin publicar (solo la ves tú)</div>
+
+<header class="cabecera">
+  <div class="logo">
+    <div class="logo-icono">🎀</div>
+    <div><h1 id="nombreTienda"></h1><p id="eslogan"></p></div>
+  </div>
+  <button class="btn-carrito" onclick="abrirCarrito()" aria-label="Ver carrito">🛒<span id="contCarrito" class="burbuja">0</span></button>
+</header>
+
+<nav class="pestanas" id="pestanas">
+  <button data-sec="funkos" class="activa">🧸 Productos</button>
+  <button data-sec="noticias">📰 Noticias</button>
+  <button data-sec="sugerencias">💌 Sugerencias</button>
+</nav>
+
+<main>
+  <section id="sec-funkos">
+    <button class="banner-votar" id="bannerVotar" hidden onclick="irA('sugerencias')">🗳️ <b>¡Ahora pueden votar!</b> Elige el próximo funko que voy a hacer <span>→</span></button>
+    <div class="hero">
+      <h2>Funkos y cositas de tus parejas GL favoritas ✨</h2>
+      <p>Toca cualquier producto para ver más fotos y detalles. Puedes comprar directo o juntar varios en el carrito.</p>
+      <div class="deco">🧸</div>
+    </div>
+    <div class="secciones-prod" id="seccionesProd">
+      <button data-grupo="funko" class="activa"><span class="ico">🧸</span><span><b>Funko Pops</b><small>Tus parejas en versión funko</small></span></button>
+      <button data-grupo="otros"><span class="ico">🎀</span><span><b>Otros productos</b><small>Llaveros, stickers y más cositas</small></span></button>
+    </div>
+    <div class="filtros" id="filtrosCat"></div>
+    <div class="filtros" id="filtros"></div>
+    <div class="grid" id="gridProductos"></div>
+  </section>
+
+  <section id="sec-noticias" hidden>
+    <h2 class="titulo-sec">📰 Noticias</h2>
+    <p class="sub-sec">Funkos nuevos, preventas y todo lo que pasa en la tienda.</p>
+    <div class="grid" id="gridNoticias"></div>
+  </section>
+
+  <section id="sec-sugerencias" hidden>
+    <h2 class="titulo-sec" style="text-align:center">💌 Sugerencias</h2>
+    <p class="sub-sec" style="text-align:center">¿Qué otros personajes quieres que haga? Una pareja, una actriz, un personaje… ¡lo que quieras! 💕</p>
+    <div class="caja-sug" id="cajaSug"></div>
+  </section>
+</main>
+
+<footer id="pie"></footer>
+
+<a class="whatsapp-flotante" id="waFlotante" target="_blank" rel="noopener" aria-label="Escríbeme por WhatsApp"></a>
+
+<!-- Detalle de producto -->
+<div class="modal-fondo" id="modalProducto"><div class="modal grande">
+  <button class="cerrar" onclick="cerrarModal('modalProducto')">✕</button>
+  <div id="contProducto"></div>
+</div></div>
+
+<!-- Sorpresa: se abrió una votación -->
+<div class="modal-fondo" id="modalSorpresa"><div class="modal chico sorpresa">
+  <button class="cerrar" onclick="cerrarModal('modalSorpresa')">✕</button>
+  <div class="confeti"><span>🎉</span><span>✨</span><span>💕</span><span>✨</span><span>🎉</span></div>
+  <h2>¡Sorpresa!</h2>
+  <p class="anuncio">¡Ahora pueden votar! 🗳️</p>
+  <p id="msgSorpresa" style="font-weight:600"></p>
+  <button class="btn" style="width:100%;padding:13px;font-size:17px" onclick="cerrarModal('modalSorpresa');irA('sugerencias')">¡Quiero votar! 💕</button>
+</div></div>
+
+<!-- Noticia completa -->
+<div class="modal-fondo" id="modalNoticia"><div class="modal chico" style="max-width:600px">
+  <button class="cerrar" onclick="cerrarModal('modalNoticia')">✕</button>
+  <div id="contNoticia" class="noticia-full"></div>
+</div></div>
+
+<!-- Carrito -->
+<div class="modal-fondo" id="modalCarrito"><div class="cajon">
+  <button class="cerrar" onclick="cerrarModal('modalCarrito')">✕</button>
+  <h2 style="color:var(--rosa-osc);font-size:26px">🛒 Mi carrito</h2>
+  <div class="items-carrito" id="itemsCarrito"></div>
+  <div id="pieCarrito"></div>
+</div></div>
+
+<!-- Aviso: solo transferencia -->
+<div class="modal-fondo" id="modalPago"><div class="modal chico">
+  <button class="cerrar" onclick="cerrarModal('modalPago')">✕</button>
+  <div class="aviso-transfer">
+    <div class="icono">💳</div>
+    <h2>Solo pagos por transferencia</h2>
+    <div class="destacado">⚠️ No acepto tarjetas ni efectivo, solo transferencia bancaria.</div>
+    <p id="textoAvisoPago" style="font-weight:600"></p>
+    <div class="resumen" id="resumenPago"></div>
+    <button class="btn verde" style="width:100%;font-size:16px;padding:13px" onclick="confirmarPago()">Entendido, escribir por WhatsApp</button>
+    <button class="btn sec" style="width:100%;margin-top:10px" onclick="cerrarModal('modalPago')">Volver</button>
+  </div>
+</div></div>
+
+<script>
+const PREVIEW = new URLSearchParams(location.search).has('preview');
+const D = (() => {
+  const base = datosBase(), g = PREVIEW && datosGuardados();
+  return g && (g.version || 1) >= (base.version || 1) ? g : base;
+})();
+const C = D.config;
+let filtro = 'Todas', filtroCat = 'Todo', grupo = 'funko';
+let galeria = {imgs:[], i:0};
+let pedidoPendiente = [];
+let carrito = [];
+try { carrito = JSON.parse(localStorage.getItem(LS_CARRITO) || '[]'); } catch(e){}
+
+const $ = id => document.getElementById(id);
+const visibles = () => D.productos.filter(p => p.visible !== false);
+const buscar = id => D.productos.find(p => p.id === id);
+
+/* ---------- Cabecera y pestañas ---------- */
+function pintarCabecera(){
+  $('avisoPreview').hidden = !PREVIEW;
+  $('nombreTienda').textContent = C.nombreTienda;
+  $('eslogan').textContent = C.eslogan;
+  document.title = C.nombreTienda;
+  $('waFlotante').innerHTML = ICONO_WA;
+  $('waFlotante').href = linkWA(C.whatsapp, 'Hola! 💕 Vengo de tu página de funkos');
+  $('pie').innerHTML = `Hecho con 💕 · ${esc(C.nombreTienda)} · Pagos solo por transferencia`;
+}
+function irA(sec){
+  ['funkos','noticias','sugerencias'].forEach(s => $('sec-'+s).hidden = s !== sec);
+  document.querySelectorAll('#pestanas button').forEach(b => b.classList.toggle('activa', b.dataset.sec === sec));
+  try { history.replaceState(null, '', '#' + sec); } catch(e){}
+  window.scrollTo({top:0});
+}
+$('pestanas').addEventListener('click', e => { const b = e.target.closest('button'); if(b) irA(b.dataset.sec); });
+
+/* ---------- Funkos ---------- */
+const delGrupo = () => visibles().filter(p => (grupo === 'funko') === esFunko(p));
+$('seccionesProd').addEventListener('click', e => {
+  const b = e.target.closest('[data-grupo]'); if(!b || b.dataset.grupo === grupo) return;
+  grupo = b.dataset.grupo; filtro = 'Todas'; filtroCat = 'Todo';
+  document.querySelectorAll('#seccionesProd [data-grupo]').forEach(x => x.classList.toggle('activa', x === b));
+  pintarFiltros(); pintarProductos();
+});
+function pintarFiltros(){
+  const cats = grupo === 'otros' ? [...new Set(delGrupo().map(p => p.categoria).filter(Boolean))] : [];
+  $('filtrosCat').hidden = cats.length < 2;
+  $('filtrosCat').innerHTML = ['Todo', ...cats].map(s => `<button class="chip cat ${s===filtroCat?'activa':''}" data-cat="${esc(s)}">${s === 'Todo' ? '🛍️ Todo' : esc(s)}</button>`).join('');
+  const series = [...new Set(delGrupo().map(p => p.serie).filter(Boolean))];
+  $('filtros').hidden = series.length < 2;
+  $('filtros').innerHTML = ['Todas', ...series].map(s => `<button class="chip ${s===filtro?'activa':''}" data-serie="${esc(s)}">${s === 'Todas' ? 'Todas las series' : esc(s)}</button>`).join('');
+}
+$('filtros').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if(!b) return;
+  filtro = b.dataset.serie; pintarFiltros(); pintarProductos();
+});
+$('filtrosCat').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if(!b) return;
+  filtroCat = b.dataset.cat; pintarFiltros(); pintarProductos();
+});
+function pintarProductos(){
+  const lista = delGrupo().filter(p => (filtro === 'Todas' || p.serie === filtro) && (filtroCat === 'Todo' || p.categoria === filtroCat));
+  $('gridProductos').innerHTML = lista.length ? lista.map(p => {
+    const agotado = p.estado === 'agotado';
+    return `<article class="tarjeta" data-id="${esc(p.id)}">
+      <div class="foto-wrap"><img src="${esc(imgSrc(p.imagenes[0]))}" alt="${esc(p.nombre)}" loading="lazy">
+        ${badgeEstado(p.estado)}${p.imagenes.length > 1 ? `<span class="mas-fotos">📷 ${p.imagenes.length}</span>` : ''}</div>
+      <div class="info">
+        <span class="etiqueta">${esc(p.categoria)}${p.serie ? ' · ' + esc(p.serie) : ''}</span>
+        <h3>${esc(p.nombre)}</h3>
+        <div class="precio">${fmtPrecio(p.precio)}</div>
+        <div class="acciones">
+          <button class="btn" data-acc="comprar" ${agotado?'disabled':''}>Comprar</button>
+          <button class="btn sec" data-acc="carrito" ${agotado?'disabled':''}>🛒 Añadir</button>
+        </div>
+      </div></article>`;
+  }).join('') : grupo === 'funko'
+    ? `<div class="vacio"><span class="grande">🧸</span>Pronto habrá funkos nuevos aquí</div>`
+    : `<div class="vacio"><span class="grande">🎀</span>¡Muy pronto vas a encontrar más cositas aquí!</div>`;
+}
+$('gridProductos').addEventListener('click', e => {
+  const t = e.target.closest('.tarjeta'); if(!t) return;
+  const acc = e.target.closest('[data-acc]');
+  if(acc){ e.stopPropagation(); if(acc.disabled) return;
+    if(acc.dataset.acc === 'comprar') comprarYa(t.dataset.id); else agregarCarrito(t.dataset.id);
+    return; }
+  abrirProducto(t.dataset.id);
+});
+
+function abrirProducto(id){
+  const p = buscar(id); if(!p) return;
+  const agotado = p.estado === 'agotado';
+  galeria = {imgs: p.imagenes.length ? p.imagenes : [''], i:0};
+  const varias = galeria.imgs.length > 1;
+  const specs = [['Tipo de producto', p.categoria], ['Serie', p.serie], ['Estado', (ESTADOS[p.estado] || ESTADOS.disponible).txt],
+    ...(p.specs || []).map(s => [s.k, s.v])].filter(([k, v]) => k && v);
+  $('contProducto').innerHTML = `<div class="detalle">
+    <div class="galeria">
+      <div class="foto-grande"><img id="fotoGrande" src="${esc(imgSrc(galeria.imgs[0]))}" alt="${esc(p.nombre)}">
+        ${varias ? `<button class="flecha izq" onclick="verFoto(galeria.i-1)">‹</button><button class="flecha der" onclick="verFoto(galeria.i+1)">›</button>` : ''}</div>
+      ${varias ? `<div class="miniaturas" id="minis">${galeria.imgs.map((s,i) => `<img src="${esc(imgSrc(s))}" data-i="${i}" class="${i?'':'activa'}" onclick="verFoto(${i})" alt="">`).join('')}</div>` : ''}
+    </div>
+    <div class="detalle-info">
+      <span class="etiqueta">${esc(p.categoria)}${p.serie ? ' · ' + esc(p.serie) : ''}</span>
+      <h2>${esc(p.nombre)}</h2>
+      ${badgeEstado(p.estado)}
+      <div class="precio">${fmtPrecio(p.precio)}</div>
+      ${p.descripcion ? `<p style="margin:0;line-height:1.6;white-space:pre-line;font-size:16px">${esc(p.descripcion)}</p>` : ''}
+      <h3 class="sub-det">📋 Especificaciones</h3>
+      <table class="specs">${specs.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
+      ${p.detalles.length ? `<h3 class="sub-det">✨ Lo especial</h3><ul>${p.detalles.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+      <div class="acciones">
+        <button class="btn" ${agotado?'disabled':''} onclick="comprarYa('${esc(p.id)}')">Comprar</button>
+        <button class="btn sec" ${agotado?'disabled':''} onclick="agregarCarrito('${esc(p.id)}')">🛒 Añadir al carrito</button>
+      </div>
+      ${agotado ? `<a class="btn verde" target="_blank" rel="noopener" href="${esc(linkWA(C.whatsapp, 'Hola! 💕 ¿Cuándo vuelve el funko "' + p.nombre + '"?'))}">Preguntar cuándo vuelve</a>` : ''}
+      <div class="nota-pago">💳 Pagos solo por transferencia</div>
+    </div></div>`;
+  abrirModal('modalProducto');
+}
+function verFoto(i){
+  const n = galeria.imgs.length; galeria.i = (i + n) % n;
+  $('fotoGrande').src = imgSrc(galeria.imgs[galeria.i]);
+  document.querySelectorAll('#minis img').forEach(m => m.classList.toggle('activa', +m.dataset.i === galeria.i));
+}
+
+/* ---------- Carrito ---------- */
+function guardarCarrito(){
+  carrito = carrito.filter(x => buscar(x.id) && x.cant > 0);
+  localStorage.setItem(LS_CARRITO, JSON.stringify(carrito));
+  $('contCarrito').textContent = carrito.reduce((a,x) => a + x.cant, 0);
+}
+function agregarCarrito(id){
+  const x = carrito.find(c => c.id === id);
+  if(x) x.cant++; else carrito.push({id, cant:1});
+  guardarCarrito(); toast('Añadido al carrito 🛒💕');
+  if($('modalCarrito').classList.contains('abierto')) pintarCarrito();
+}
+function cambiarCant(id, d){ const x = carrito.find(c => c.id === id); if(x){ x.cant += d; guardarCarrito(); pintarCarrito(); } }
+function abrirCarrito(){ pintarCarrito(); abrirModal('modalCarrito'); }
+function pintarCarrito(){
+  if(!carrito.length){
+    $('itemsCarrito').innerHTML = `<div class="vacio"><span class="grande">🧺</span>Tu carrito está vacío</div>`;
+    $('pieCarrito').innerHTML = `<button class="btn sec" style="width:100%" onclick="cerrarModal('modalCarrito');irA('funkos')">Ver funkos</button>`;
+    return;
+  }
+  let total = 0;
+  $('itemsCarrito').innerHTML = carrito.map(x => {
+    const p = buscar(x.id); total += p.precio * x.cant;
+    return `<div class="item"><img src="${esc(imgSrc(p.imagenes[0]))}" alt="">
+      <div><h4>${esc(p.nombre)}</h4><div style="color:var(--rosa-osc);font-weight:700">${fmtPrecio(p.precio)}</div>
+        <div class="cant"><button onclick="cambiarCant('${esc(p.id)}',-1)">−</button><b>${x.cant}</b><button onclick="cambiarCant('${esc(p.id)}',1)">+</button></div></div>
+      <button class="quitar" title="Quitar" onclick="cambiarCant('${esc(p.id)}',-999)">🗑️</button></div>`;
+  }).join('');
+  $('pieCarrito').innerHTML = `<div class="total"><span>Total</span><span style="color:var(--rosa-osc)">${fmtPrecio(total)}</span></div>
+    <button class="btn" style="width:100%;padding:13px;font-size:16px" onclick="comprarCarrito()">Comprar todo 💕</button>
+    <button class="btn sec chico" style="width:100%;margin-top:10px" onclick="if(confirm('¿Vaciar el carrito?')){carrito=[];guardarCarrito();pintarCarrito();}">Vaciar carrito</button>`;
+}
+
+/* ---------- Comprar (aviso de transferencia + WhatsApp) ---------- */
+function comprarYa(id){ abrirPago([{id, cant:1}]); }
+function comprarCarrito(){ abrirPago(carrito.map(x => ({...x}))); }
+function abrirPago(items){
+  pedidoPendiente = items.filter(x => buscar(x.id));
+  const total = pedidoPendiente.reduce((a,x) => a + buscar(x.id).precio * x.cant, 0);
+  $('textoAvisoPago').textContent = C.avisoPago;
+  $('resumenPago').innerHTML = pedidoPendiente.map(x => { const p = buscar(x.id);
+      return `<div><span>${x.cant}× ${esc(p.nombre)}</span><b>${fmtPrecio(p.precio * x.cant)}</b></div>`; }).join('')
+    + `<div style="border-top:2px dashed #f6c4dc;margin-top:6px;padding-top:8px"><b>Total</b><b style="color:var(--rosa-osc)">${fmtPrecio(total)}</b></div>`;
+  abrirModal('modalPago');
+}
+function confirmarPago(){
+  const total = pedidoPendiente.reduce((a,x) => a + buscar(x.id).precio * x.cant, 0);
+  const lineas = pedidoPendiente.map(x => { const p = buscar(x.id); return `• ${x.cant}x ${p.nombre} (${p.serie}) - ${fmtPrecio(p.precio * x.cant)}`; });
+  const msg = `Hola! 💕 Quiero comprar:\n${lineas.join('\n')}\n\nTotal: ${fmtPrecio(total)}\nEntiendo que el pago es solo por transferencia 💳`;
+  window.open(linkWA(C.whatsapp, msg), '_blank');
+  cerrarModal('modalPago');
+}
+
+/* ---------- Noticias ---------- */
+function esNueva(f){ if(!f) return false; const [y,m,d] = f.split('-').map(Number); return (Date.now() - new Date(y,m-1,d)) / 864e5 <= 7; }
+function noticiasOrdenadas(){ return [...D.noticias].sort((a,b) => (b.fecha||'').localeCompare(a.fecha||'')); }
+function pintarNoticias(){
+  const lista = noticiasOrdenadas();
+  $('gridNoticias').innerHTML = lista.length ? lista.map(n => `<article class="tarjeta noticia" data-id="${esc(n.id)}">
+      ${n.imagenes.length
+        ? `<div class="foto-wrap"><img src="${esc(imgSrc(n.imagenes[0]))}" alt="" loading="lazy">${n.imagenes.length > 1 ? `<span class="mas-fotos">📷 ${n.imagenes.length}</span>` : ''}</div>`
+        : `<div class="foto-wrap noticia-solo-texto">📣</div>`}
+      ${esNueva(n.fecha) ? '<span class="nuevo">¡Nuevo!</span>' : ''}
+      <div class="info"><span class="fecha">🗓️ ${esc(fmtFecha(n.fecha))}</span>
+        ${n.titulo ? `<h3>${esc(n.titulo)}</h3>` : ''}
+        ${n.texto ? `<p class="texto">${esc(n.texto)}</p>` : ''}</div></article>`).join('')
+    : `<div class="vacio"><span class="grande">📰</span>Todavía no hay noticias</div>`;
+}
+$('gridNoticias').addEventListener('click', e => {
+  const t = e.target.closest('.tarjeta'); if(!t) return;
+  const n = D.noticias.find(x => x.id === t.dataset.id); if(!n) return;
+  $('contNoticia').innerHTML = `<p class="fecha" style="font-weight:700;color:var(--suave);margin:0 0 6px">🗓️ ${esc(fmtFecha(n.fecha))}</p>
+    ${n.titulo ? `<h2 style="color:var(--rosa-osc);font-size:26px;margin:0 40px 12px 0">${esc(n.titulo)}</h2>` : ''}
+    ${n.texto ? `<p>${esc(n.texto)}</p>` : ''}
+    ${n.imagenes.map(s => `<img src="${esc(imgSrc(s))}" alt="">`).join('')}`;
+  abrirModal('modalNoticia');
+});
+
+/* ---------- Sugerencias ---------- */
+const LS_SORPRESA = 'tiendaFunkos_sorpresa_';
+let ultimoEstadoSug = null;
+function pintarSugerencias(){
+  const v = C.votacion || {}, e = estadoVotacion(v);
+  ultimoEstadoSug = e.estado;
+  $('bannerVotar').hidden = e.estado !== 'abierta';
+  if(e.estado === 'sin'){
+    $('cajaSug').innerHTML = `<div class="vacio" style="padding:30px 10px"><span class="grande">💌</span>¡Muy pronto vas a poder dejar tus sugerencias aquí!</div>`;
+    return;
+  }
+  if(e.estado === 'antes'){
+    $('cajaSug').innerHTML = `<div class="cerrada"><span class="grande">🤫</span><h3 style="margin:6px 0">¡Se viene una votación!</h3>
+      <p>Se abre el <b>${esc(fmtFechaHora(e.inicio))}</b></p><p>⏳ ${esc(cuantoFalta(e.inicio))} 💕</p></div>`;
+    return;
+  }
+  if(e.estado === 'terminada'){
+    $('cajaSug').innerHTML = `<div class="cerrada"><span class="grande">🗳️</span><h3 style="margin:6px 0">La votación terminó</h3>
+      <p>¡Gracias por participar! Pronto les cuento en <b>Noticias</b> cuál ganó 💕</p></div>`;
+    return;
+  }
+  const emb = urlFormEmbebido(v.formulario);
+  $('cajaSug').innerHTML = `
+    <div class="msg-ronda">🗳️ <b>¡La votación está abierta!</b>${e.fin ? ` Cierra el ${esc(fmtFechaHora(e.fin))} (${esc(cuantoFalta(e.fin))}).` : ''}${v.mensaje ? '<br>' + esc(v.mensaje) : ''}</div>
+    <p style="font-weight:600;margin:12px 0">Escribe el nombre del personaje, actriz o pareja que quieres que haga. Solo yo veo las respuestas 🤫</p>
+    ${emb ? `<iframe src="${esc(emb)}" title="Formulario de sugerencias" loading="lazy">Cargando…</iframe>` : ''}
+    <div style="text-align:center;margin-top:12px"><a class="btn ${emb ? 'sec chico' : ''}" href="${esc(v.formulario)}" target="_blank" rel="noopener">${emb ? '¿No se ve? Abrir el formulario aparte' : '✍️ Escribir mi sugerencia'}</a></div>`;
+  const llave = LS_SORPRESA + (v.inicio || v.formulario);
+  if(!localStorage.getItem(llave)){
+    localStorage.setItem(llave, '1');
+    $('msgSorpresa').textContent = v.mensaje || 'Cuéntame qué funko quieres que haga. ¡El más pedido gana! 💕';
+    setTimeout(() => abrirModal('modalSorpresa'), 700);
+  }
+}
+// Si la votación se abre o se cierra mientras alguien está mirando la página
+setInterval(() => { if(estadoVotacion(C.votacion || {}).estado !== ultimoEstadoSug) pintarSugerencias(); }, 30000);
+
+/* ---------- Inicio ---------- */
+pintarCabecera(); pintarFiltros(); pintarProductos(); pintarNoticias(); pintarSugerencias(); guardarCarrito();
+$('avisoCarga').remove();
+const inicial = location.hash.slice(1);
+if(['noticias','sugerencias'].includes(inicial)) irA(inicial);
+</script>
+</body>
+</html>
